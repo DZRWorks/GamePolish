@@ -1,11 +1,20 @@
-"""Validate Game Polish Eval v0.2 JSONL and summarize one or two rounds offline."""
+"""Validate GamePolish v0.3 JSONL and summarize one or two rounds offline."""
 
 import argparse
 import json
 import sys
 from pathlib import Path
 
-AXES = "ABCD"
+LABELS = {
+    "A": "Art consistency", "B": "Light, colour and depth", "C": "Detail and finish",
+    "D": "Visual identity", "E": "Focal composition", "F": "Legibility",
+    "G": "Player actions", "H": "Goals and stakes", "I": "State and feedback",
+    "J": "Coverage across frames",
+}
+AXES = "".join(LABELS)
+GROUPS = {"craft": "ABCD", "clarity": "EF", "play": "GHI", "coverage": "J"}
+TOTAL_GAP = 10
+AXIS_GAP = 3
 BASE = {"id", "rater", "frames", "blind"}
 
 
@@ -39,18 +48,16 @@ def validate(row):
                 and row["status"] == "insufficient" and has_text(row["reason"]),
                 "under two frames requires insufficient and reason, without scores")
         return
-    require(row.keys() == BASE | set(AXES) | {"action", "check"}, "wrong scoring fields")
+    require(row.keys() == BASE | set(AXES) | {"action", "check"}, "expected A through J, action and check (rescore legacy records)")
     require(has_text(row["action"]) and has_text(row["check"]), "missing action or check")
     for axis in AXES:
         cell = row[axis]
         require(isinstance(cell, list) and len(cell) == 3, f"{axis}: use [score, frames, evidence]")
         score, refs, evidence = cell
-        require(type(score) is int and 0 <= score <= 3, f"{axis}: expected integer 0..3")
+        require(type(score) is int and 0 <= score <= 10, f"{axis}: expected integer 0..10")
         require(isinstance(refs, list) and refs
                 and all(type(i) is int and 1 <= i <= n for i in refs)
                 and len(set(refs)) == len(refs), f"{axis}: invalid frame references")
-        if score == 3 and axis in "ABC":
-            require(len(refs) >= 2, f"{axis}: top score needs evidence across frames")
         require(has_text(evidence), f"{axis}: missing visual evidence")
 
 
@@ -77,36 +84,36 @@ def read_round(path):
 def summarize(item, records, expected):
     valid = [r for r in records if r["frames"] >= 2]
     totals = {r["rater"]: sum(r[k][0] for k in AXES) for r in valid}
-    out = {"id": item, "totals": totals, "scores": None, "total": None,
+    out = {"id": item, "scale": 100, "totals": totals, "scores": None,
+           "groups": None, "total": None, "blind_total": None,
            "review_reasons": [], "records": records}
     reasons = out["review_reasons"]
-    if len(records) < expected:
+    if len(records) != expected:
         reasons.append("missing_rating")
-    if len(valid) < len(records):
+    if len(valid) != len(records):
         reasons.append("insufficient_frames")
     if len({r["frames"] for r in records}) > 1:
         reasons.append("frame_count_mismatch")
-    if not all(r["blind"] for r in records):
-        reasons.append("unblinded")
-    if not valid:
-        out["status"] = "insufficient"
+    if reasons:
+        out["status"] = "incomplete" if valid else "insufficient"
         return out
-    if expected == 2 and reasons:
-        out["status"] = "incomplete"
-        return out
-    scores = {k: sum(r[k][0] for r in valid) / len(valid) for k in AXES}
-    out.update(scores=scores, total=sum(scores.values()))
+
+    scores = {k: sum(r[k][0] for r in valid) / expected for k in AXES}
+    groups = {name: sum(scores[k] for k in keys) for name, keys in GROUPS.items()}
+    blind = all(r["blind"] for r in valid)
+    total = sum(scores.values())
+    out.update(scores=scores, total=total, groups=groups,
+               blind_total=total if blind else None)
     if expected == 1:
-        out["status"] = "single" if not reasons else "informed_single"
+        out["status"] = "single" if blind else "informed_single"
         return out
+
     a, b = valid
     x, y = totals.values()
-    if (x >= 9) != (y >= 9):
-        reasons.append("crosses_9")
-    if abs(x - y) >= 2:
+    if abs(x - y) >= TOTAL_GAP:
         reasons.append("total_gap")
-    reasons.extend(f"{k}_gap" for k in AXES if abs(a[k][0] - b[k][0]) >= 2)
-    out["status"] = "review" if reasons else "paired"
+    reasons.extend(f"{k}_gap" for k in AXES if abs(a[k][0] - b[k][0]) >= AXIS_GAP)
+    out["status"] = "paired" if blind else "informed_pair"
     return out
 
 
@@ -140,20 +147,21 @@ def escaped(value):
 
 
 def markdown(results):
-    labels = dict(A="Art direction", B="Purposeful details", C="Visual hierarchy",
-                  D="Interaction cues")
-    lines = ["# Game Polish Eval", "", "Screenshot evidence only. Scores describe what "
+    lines = ["# GamePolish", "", "Screenshot evidence only. Scores describe what "
              "is visible in these frames. They do not predict sales.", ""]
     for result in results:
         total = result["total"]
-        verdict = "No combined score" if total is None else f"{total:g} / 12"
+        verdict = "No combined score" if total is None else f"{total:g} / 100"
         lines += [f"## {escaped(result['id'])} · {verdict}", "",
                   f"**Status** · {result['status']}", ""]
         if result["review_reasons"]:
             lines += ["**Check** · " + ", ".join(result["review_reasons"]), ""]
         if result["scores"] is not None:
-            lines += ["| Axis | Score |", "| --- | ---: |",
-                      *[f"| {k} · {labels[k]} | {s:g} / 3 |"
+            g = result["groups"]
+            lines += [f"Craft {g['craft']:g}/40 · Clarity {g['clarity']:g}/20 · "
+                      f"Play cues {g['play']:g}/30 · Coverage {g['coverage']:g}/10", "",
+                      "| Axis | Score |", "| --- | ---: |",
+                      *[f"| {k} · {LABELS[k]} | {s:g} / 10 |"
                         for k, s in result["scores"].items()], ""]
         for row in result["records"]:
             who = escaped(row["rater"])
@@ -162,7 +170,7 @@ def markdown(results):
                 continue
             number = result["totals"][row["rater"]]
             mode = "Blind" if row["blind"] else "Informed"
-            lines += [f"### {who} · {mode} · {number} / 12", "",
+            lines += [f"### {who} · {mode} · {number} / 100", "",
                       "| Axis | Score | Frames | Observation |", "| --- | ---: | --- | --- |"]
             for k in AXES:
                 val, refs, evidence = row[k]

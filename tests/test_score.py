@@ -5,12 +5,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills" / "game-polish-eval" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "game-polish" / "scripts"))
 import score
 
 
-def record(rater="one", marks="2222", **kwargs):
-    axes = {k: [int(v), [1, 2], "图 1 与图 2 的相同信封"] for k, v in zip("ABCD", marks)}
+def record(rater="one", marks="7" * 10, **kwargs):
+    axes = {k: [int(v), [1, 2], "图 1 与图 2 的相同信封"] for k, v in zip(score.AXES, marks)}
     row = dict(id="M", rater=rater, frames=2, blind=True, **axes,
                action="保留信封", check="查找信封的缺口")
     return {**row, **kwargs}
@@ -29,26 +29,26 @@ class TestEval(unittest.TestCase):
     def test_examples(self):
         x, y = score.evaluate([ROOT / "examples" / f"round-{s}.jsonl" for s in "ab"])
         self.assertEqual((x["status"], x["total"], x["review_reasons"]),
-                         ("review", 8.5, ["crosses_9"]))
+                         ("paired", 76, ["G_gap"]))
         self.assertEqual((y["status"], y["total"]), ("insufficient", None))
 
     def test_zero_is_a_score(self):
-        out, = self.run_files([record(marks="0000")])
+        out, = self.run_files([record(marks="0"*10)])
         self.assertEqual((out["status"], out["total"]), ("single", 0))
 
     def test_scores_preserve_half_points_and_order(self):
-        a, b = record(marks="2322"), record("two", "3322")
+        a, b = record(marks="6"*10), record("two", "7"+"6"*9)
         for left, right in ((a, b), (b, a)):
             out, = self.run_files([left], [right])
             self.assertEqual((out["status"], out["total"], out["scores"]["A"]),
-                             ("paired", 9.5, 2.5))
+                             ("paired", 60.5, 6.5))
 
     def test_equal_totals_can_hide_axis_gaps(self):
-        out, = self.run_files([record(marks="3122")], [record("two", "1322")])
+        out, = self.run_files([record(marks="93"+"7"*8)], [record("two", "39"+"7"*8)])
         self.assertEqual(out["review_reasons"], ["A_gap", "B_gap"])
 
-    def test_total_gap_without_threshold_crossing(self):
-        out, = self.run_files([record(marks="1111")], [record("two", "1122")])
+    def test_total_gap_at_boundary(self):
+        out, = self.run_files([record(marks="7"*10)], [record("two", "8"*10)])
         self.assertEqual(out["review_reasons"], ["total_gap"])
 
     def test_unpaired_ids(self):
@@ -57,7 +57,7 @@ class TestEval(unittest.TestCase):
         self.assertTrue(all(r["total"] is None and r["status"] == "incomplete" for r in result))
 
     def test_no_false_blind_pair(self):
-        for other in (record("two", blind=False), record("two", frames=3),
+        for other in (record("two", frames=3),
                       dict(id="M", rater="two", frames=1, blind=True,
                            status="insufficient", reason="只有一张")):
             out, = self.run_files([record()], [other])
@@ -65,9 +65,34 @@ class TestEval(unittest.TestCase):
         out, = self.run_files([record(blind=False)])
         self.assertEqual(out["status"], "informed_single")
 
+    def test_informed_pair_preserves_evidence_and_flags(self):
+        out, = self.run_files([record()], [record("two", "9"*10, blind=False)])
+        self.assertEqual(out["status"], "informed_pair")
+        self.assertIsNone(out["blind_total"])
+        self.assertEqual(out["total"], 80)
+        self.assertEqual(out["review_reasons"], ["total_gap"])
+        self.assertEqual(out["totals"], {"one": 70, "two": 90})
+
+    def test_hundred_and_group_weights(self):
+        out, = self.run_files([record(marks=[10]*10)])
+        self.assertEqual((out["total"], out["scale"], out["blind_total"]), (100, 100, 100))
+        self.assertEqual(out["groups"], dict(craft=40, clarity=20, play=30, coverage=10))
+
+    def test_nearby_scores(self):
+        out, = self.run_files([record()], [record("two", "8"*9+"7")])
+        self.assertEqual((out["total"], out["review_reasons"]), (74.5, []))
+
+    def test_legacy_needs_rescoring(self):
+        with self.assertRaisesRegex(ValueError, "rescore"):
+            self.run_files([record(marks="2222")])
+
+    def test_last_axis_boundary(self):
+        out, = self.run_files([record()], [record("two", "7"*9+"4")])
+        self.assertEqual(out["review_reasons"], ["J_gap"])
+
     def test_invalid_cells(self):
         for cell in ([True, [1], "a"], [2.0, [1], "a"], [-1, [1], "a"],
-                     [4, [1], "a"], [3, [1], "a"], [1, [1, 1], "a"], [1, [], "a"],
+                     [11, [1], "a"], [1, [1, 1], "a"], [1, [], "a"],
                      [2, [3], "a"], [2, [1], "   "], [], None):
             with self.subTest(cell=cell), self.assertRaises(ValueError):
                 score.validate(record(A=cell))

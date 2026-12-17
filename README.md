@@ -1,33 +1,31 @@
-# Game Polish Eval
+# GamePolish
 
-[简体中文](README.zh-CN.md) · [Skill](skills/game-polish-eval/SKILL.md) · [Sample review](examples/report.md) · [Scoring rubric](skills/game-polish-eval/references/rubric.md)
+[简体中文](README.zh-CN.md) · [Skill](skills/game-polish/SKILL.md) · [Sample review](examples/report.md) · [Scoring rubric](skills/game-polish/references/rubric.md)
 
 **What can a player tell about your game from three screenshots?**
 
-Game Polish Eval is a skill for vision-language models. Give it two or three gameplay screenshots. It identifies details a player can see, explains where the images leave the player guessing, and proposes one change you can test.
+GamePolish is a skill for vision-language models. Give it two or three gameplay screenshots. It identifies details a player can see, explains where the images leave the player guessing, and proposes one change you can test.
 
 Use it before publishing a Steam page, choosing a screenshot for a trailer, or comparing two builds. The model reads the images. The optional Python tools prepare review packets, validate evidence references and flag disagreements. They run locally with the standard library.
 
-## What a review looks like
+## What 76/100 looks like
 
-An illustrative detective game has a distinctive receipt, but the screenshots stop just before the player uses it.
+A fictional detective game shows the same torn receipt in two scenes. The corner is meticulously drawn. Can a player tell how to use it?
 
-| What the reviewer checks | Score | Evidence |
+| Group | Score | What shows up |
 | --- | ---: | --- |
-| A · Art direction | 2 / 3 | The case file and receipt share the same ink and line treatment. |
-| B · Purposeful details | 3 / 3 | The torn corner in frame 1 matches the archived copy in frame 2. |
-| C · Visual hierarchy | 2 / 3 | A bright frame draws attention to the name in the file. |
-| D · Interaction cues | 1.5 / 3 | One reviewer sees a clue selection. The other sees dialogue without a visible action. |
+| Craft | 33/40 | Art consistency 8.5 · Light and depth 7.5 · Finish 9 · Identity 8 |
+| Clarity | 16/20 | Focal composition 9 · Legibility 7 |
+| Play cues | 18/30 | Actions 6 · Goals and stakes 6.5 · Feedback 5.5 |
+| Coverage | 9/10 | Three distinct views of a clue, a file and a conversation |
 
-**8.5 / 12 · Review the disagreement.** The two reviewers gave 8 and 9. Swap the dialogue shot for a frame that shows the player presenting the receipt. Show each set to a different group for five seconds and ask what they can do next.
-
-This example is fictional. [See both original observations and the missing-image case.](examples/report.md)
+The two reviewers gave **74 and 78**. They disagreed on player actions, **4 vs 8**. One saw dialogue alone. The other saw a selection and a present-evidence icon. Replace the last frame with the moment the player presents the receipt. Show each set to a different group for five seconds and ask what the player can do. [Inspect both reviews.](examples/report.md)
 
 ## Try it in your agent
 
-Use a vision-capable agent. Open this repository and point it to [SKILL.md](skills/game-polish-eval/SKILL.md), or copy the complete [game-polish-eval directory](skills/game-polish-eval) into your agent's skills directory. Attach your images and ask:
+Use a vision-capable agent. Open this repository and point it to [SKILL.md](skills/game-polish/SKILL.md), or copy the complete [game-polish directory](skills/game-polish) into your agent's skills directory. Attach your images and ask:
 
-> Use $game-polish-eval to review these screenshots. Cite the frame behind each score. Pick one change, say whether it affects the game or the screenshot selection, and suggest a way to test it.
+> Use $game-polish to review these screenshots. Cite the frame behind each score. Pick one change, say whether it affects the game or the screenshot selection, and suggest a way to test it.
 
 For a single review you can stop here. For a comparison, keep the camera, crop, resolution and gameplay moment as close as possible. Reveal which version came first only after both are scored.
 
@@ -36,7 +34,7 @@ For a single review you can stop here. For a comparison, keep the camera, crop, 
 From the repository root, with Python 3.10+ and your own PNG, JPEG or WebP files:
 
 ```sh
-python skills/game-polish-eval/scripts/packet.py runs/set1 scene.png clue.png choice.png
+python skills/game-polish/scripts/packet.py runs/set1 scene.png clue.png choice.png
 ```
 
 1. Give one fresh vision session `runs/set1/R1.md` and the numbered frames. Give a second isolated session `R2.md` and the same frames in the same order. Do not send the folder or the other verdict. Ask each to return one line of JSON.
@@ -44,21 +42,23 @@ python skills/game-polish-eval/scripts/packet.py runs/set1 scene.png clue.png ch
 3. Validate the packet and create the report.
 
 ```sh
-python skills/game-polish-eval/scripts/score.py runs/a.jsonl runs/b.jsonl --packet runs/set1 --markdown --out runs/review.md
+python skills/game-polish/scripts/score.py runs/a.jsonl runs/b.jsonl --packet runs/set1 --markdown --out runs/review.md
 ```
 
 The packet ID depends on the ordered image bytes. The tool rejects exact duplicates and mismatched IDs. **Copies retain image metadata and visible titles.** Check for identifying information before sharing. The scripts make no network requests. An external model will receive whatever you attach to it.
 
 ## Understand the result
 
-Each reviewer scores four axes from 0 to 3 and cites frame numbers. A pair uses the unrounded mean. A difference of at least two points on any axis or the total, or a split across the 9-point grouping line, triggers review. A missing or informed second opinion cannot become a blind pair. Fewer than two usable frames yields no score.
+Each of ten axes earns 0 to 10 points. Add the scores, then average complete pairs without rounding. A gap of 10 points overall or 3 on any axis flags that pair for inspection. An informed review has a descriptive total and no blind total. Missing reviews, mismatched frame counts or fewer than two usable frames yield no combined score. For batches, put one unique set ID per line in each file. Use the same images and order across rounds.
+
+Version 0.3 uses the skill name `game-polish`. Replace the old `game-polish-eval` installation and reassess the original images. The four-axis records from v0.2 cannot be converted.
 
 Scores concern visible presentation. Sound, controls, causal simulation, enjoyment and sales require separate evidence. The code cannot prove reviewer independence, the accuracy of a visual claim or that the reviewer actually saw the assigned files.
 
 ## Run the included examples
 
 ```sh
-python skills/game-polish-eval/scripts/score.py examples/round-a.jsonl examples/round-b.jsonl --markdown
+python skills/game-polish/scripts/score.py examples/round-a.jsonl examples/round-b.jsonl --markdown
 python -m unittest discover -s tests -v
 ```
 

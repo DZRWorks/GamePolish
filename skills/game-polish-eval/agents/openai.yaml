@@ -1,4 +1,0 @@
-interface:
-  display_name: "Game Polish Eval"
-  short_description: "从游戏截图盲评视觉完成度和细节，给出可复查的证据与改进建议"
-  default_prompt: "使用 $game-polish-eval 盲评这组游戏实机截图，逐项列出可见证据，并指出最值得改的一处。"

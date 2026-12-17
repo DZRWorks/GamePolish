@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skills" / "game-polish-eval" / "scripts"
+SCRIPTS = ROOT / "skills" / "game-polish" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import packet
 import score
@@ -79,7 +79,7 @@ class TestPackets(unittest.TestCase):
         data = score.evaluate([ROOT / "examples" / p for p in ("round-a.jsonl", "round-b.jsonl")])
         data[0]["records"][0]["B"][2] = "x|y\n<img src=x> ![photo](url)"
         art = score.markdown(data)
-        for needle in ["8.5 / 12", "crosses_9", "R1", "R2", "Insufficient frames",
+        for needle in ["76 / 100", "G_gap", "R1", "R2", "Insufficient frames",
                        "x\\|y", "&lt;img", "\\[photo\\]"]:
             self.assertIn(needle, art)
         self.assertNotIn("<img", art)
@@ -90,7 +90,7 @@ class TestPackets(unittest.TestCase):
         cmd = [sys.executable, str(SCRIPTS / "score.py"),
                str(ROOT / "examples" / "round-a.jsonl"), "--markdown", "--out", str(out)]
         subprocess.run(cmd, check=True, capture_output=True)
-        self.assertIn("8 / 12", out.read_text(encoding="utf-8"))
+        self.assertIn("74 / 100", out.read_text(encoding="utf-8"))
         self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
 
 
