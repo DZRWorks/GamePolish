@@ -1,55 +1,65 @@
 # Game Polish Eval
 
-**看完三张截图，玩家能指出哪处细节值得停下来多看一眼吗？**
+[简体中文](README.zh-CN.md) · [Skill](skills/game-polish-eval/SKILL.md) · [Sample review](examples/report.md) · [Scoring rubric](skills/game-polish-eval/references/rubric.md)
 
-这是一个给游戏制作人与发行团队用的多模态 LLM Skill。它对实机截图做匿名评阅，要求每一分都能追溯到画面，并给出一项可以复测的改动。可用于检查原型、挑选商店图，以及比较同一场景改版前后的变化。
+**What can a player tell about your game from three screenshots?**
 
-**实机截图 → 独立看图 → 四项举证 → 校验与复核 → 修改 → 同条件复测**
+Game Polish Eval is a skill for vision-language models. Give it two or three gameplay screenshots. It identifies details a player can see, explains where the images leave the player guessing, and proposes one change you can test.
 
-## 直接使用
+Use it before publishing a Steam page, choosing a screenshot for a trailer, or comparing two builds. The model reads the images. The optional Python tools prepare review packets, validate evidence references and flag disagreements. They run locally with the standard library.
 
-将 [`skills/game-polish-eval`](skills/game-polish-eval) 整个目录复制到支持视觉输入的智能体的技能目录，或在本仓库中让智能体直接读取 [SKILL.md](skills/game-polish-eval/SKILL.md)。附上同一款游戏的 2–3 张不同实机图。
+## What a review looks like
 
-> 请用 $game-polish-eval 看这三张游戏截图。我想知道哪些细节传达了用心，哪里妨碍玩家看懂玩法。请逐项标图号、给分，只提一项最该先做的改动，并告诉我怎么验证。
+An illustrative detective game has a distinctive receipt, but the screenshots stop just before the player uses it.
 
-需要双评时，将同一批匿名图按相同顺序交给两个隔离会话，各自输出一份 JSONL。给它们不同代号。请在评分完成后才展示作品名、售价、销量和另一组分数。
+| What the reviewer checks | Score | Evidence |
+| --- | ---: | --- |
+| A · Art direction | 2 / 3 | The case file and receipt share the same ink and line treatment. |
+| B · Purposeful details | 3 / 3 | The torn corner in frame 1 matches the archived copy in frame 2. |
+| C · Visual hierarchy | 2 / 3 | A bright frame draws attention to the name in the file. |
+| D · Interaction cues | 1.5 / 3 | One reviewer sees a clue selection. The other sees dialogue without a visible action. |
 
-## 四项评分
+**8.5 / 12 · Review the disagreement.** The two reviewers gave 8 and 9. Swap the dialogue shot for a frame that shows the player presenting the receipt. Show each set to a different group for five seconds and ask what they can do next.
 
-| 维度 | 评分员要回答的问题 | 分数 |
-| --- | --- | ---: |
-| A 视觉统一 | 色彩、光线、材质和构图是否属于同一个世界？ | 0–3 |
-| B 有目的的细节 | 哪些专门设计的细节在不同画面里相互呼应？ | 0–3 |
-| C 视觉引导 | 第一眼能找到主体、状态和关键信息吗？ | 0–3 |
-| D 交互呈现 | 从画面能看出玩家做了什么，发生了什么变化吗？ | 0–3 |
+This example is fictional. [See both original observations and the missing-image case.](examples/report.md)
 
-总分 12。简约、像素和黑白风格均可满分。少于两张有效截图只作局部观察。详细规则见[评分锚点](skills/game-polish-eval/references/rubric.md)。
+## Try it in your agent
 
-## 用脚本复核
+Use a vision-capable agent. Open this repository and point it to [SKILL.md](skills/game-polish-eval/SKILL.md), or copy the complete [game-polish-eval directory](skills/game-polish-eval) into your agent's skills directory. Attach your images and ask:
 
-看图评分由支持视觉的模型完成。Python 脚本只处理已有记录，使用标准库，无需 API 密钥，不上传图片。以下命令从仓库根目录运行，建议 Python 3.10 或更高版本。
+> Use $game-polish-eval to review these screenshots. Cite the frame behind each score. Pick one change, say whether it affects the game or the screenshot selection, and suggest a way to test it.
+
+For a single review you can stop here. For a comparison, keep the camera, crop, resolution and gameplay moment as close as possible. Reveal which version came first only after both are scored.
+
+## Run a blind pair
+
+From the repository root, with Python 3.10+ and your own PNG, JPEG or WebP files:
 
 ```sh
-python skills/game-polish-eval/scripts/score.py examples/round-a.jsonl examples/round-b.jsonl
+python skills/game-polish-eval/scripts/packet.py runs/set1 scene.png clue.png choice.png
+```
+
+1. Give one fresh vision session `runs/set1/R1.md` and the numbered frames. Give a second isolated session `R2.md` and the same frames in the same order. Do not send the folder or the other verdict. Ask each to return one line of JSON.
+2. Save the responses as UTF-8 files `runs/a.jsonl` and `runs/b.jsonl`. Keep the assigned IDs. The model must report any prior knowledge of the game.
+3. Validate the packet and create the report.
+
+```sh
+python skills/game-polish-eval/scripts/score.py runs/a.jsonl runs/b.jsonl --packet runs/set1 --markdown --out runs/review.md
+```
+
+The packet ID depends on the ordered image bytes. The tool rejects exact duplicates and mismatched IDs. **Copies retain image metadata and visible titles.** Check for identifying information before sharing. The scripts make no network requests. An external model will receive whatever you attach to it.
+
+## Understand the result
+
+Each reviewer scores four axes from 0 to 3 and cites frame numbers. A pair uses the unrounded mean. A difference of at least two points on any axis or the total, or a split across the 9-point grouping line, triggers review. A missing or informed second opinion cannot become a blind pair. Fewer than two usable frames yields no score.
+
+Scores concern visible presentation. Sound, controls, causal simulation, enjoyment and sales require separate evidence. The code cannot prove reviewer independence, the accuracy of a visual claim or that the reviewer actually saw the assigned files.
+
+## Run the included examples
+
+```sh
+python skills/game-polish-eval/scripts/score.py examples/round-a.jsonl examples/round-b.jsonl --markdown
 python -m unittest discover -s tests -v
 ```
 
-[示例 A](examples/round-a.jsonl) 和 [示例 B](examples/round-b.jsonl) 都是虚构记录。第一组演示跨越 9 分线后的复核，第二组演示材料不足。移除第二个文件参数即可单评。
-
-| 输出状态 | 解释 |
-| --- | --- |
-| `single` / `informed_single` | 独立单评 / 已知作品信息的单评 |
-| `paired` | 两份盲评完成，保留原始记录与均值 |
-| `review` | 跨越 9 分分组线、总分相差至少 2 分或任一项相差至少 2 分。查看 `review_reasons` 与两份证据 |
-| `incomplete` | 缺一轮、材料数量不同、部分材料不足或未隔离，不生成双评均分 |
-| `insufficient` | 没有足够材料计算任何一轮分数 |
-
-脚本校验字段、取值、图号与评分人代号，但不能自行确认两名评阅者是否真正隔离，或两轮图片是否一致。请保留原图顺序供复查。
-
-## 研究边界
-
-项目起于一次 Steam 侦探类付费新游观察。2026 年 9 月 18 日至 12 月 16 日的样本含 311 款、933 张截图，其中 300 款有两轮独立评分。旧流程按 9 分分组的一致率为 91.3%。本仓库将当时的四维规则整理为可复用流程，新增逐项证据与复核机制，尚未验证它能预测销量或替代真人购买决策。
-
-**V0.1 只评价玩家从截图中能看到的完成度。** 音效、延迟、推理逻辑和重复游玩价值需要实录或试玩验证。下一步先用同一场景的改版前后截图，与不知版本顺序的真人选择做对照。
-
-本仓库保留通用方法与虚构样例。真实游戏图片、业务数据、项目源码与评阅原件请留在各自的私有工作区。
+Omit the second file for a single review. Omit `--markdown` for JSONL. The output path must be new. The [two sample rounds](examples/) use fictional records and contain no game assets.

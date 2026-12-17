@@ -1,4 +1,4 @@
-"""Validate Game Polish Eval v0.1 JSONL and summarize one or two rounds offline."""
+"""Validate Game Polish Eval v0.2 JSONL and summarize one or two rounds offline."""
 
 import argparse
 import json
@@ -119,18 +119,85 @@ def evaluate(paths):
             for item in items]
 
 
+def check_packet(folder, results):
+    from packet import packet_info
+
+    item, size = packet_info(folder)
+    require(len(results) == 1 and results[0]["id"] == item,
+            "wrong packet id: verify the original files and their order")
+    for row in results[0]["records"]:
+        require(row["rater"] in ("R1", "R2"), "expected R1 or R2 from packet")
+        require(row["frames"] == size or row["frames"] < 2,
+                "frame count differs from packet: prepare a fresh set")
+
+
+def escaped(value):
+    """Prevent model text from creating HTML, links or extra table rows."""
+    import html
+    import re
+    text = html.escape(" ".join(value.split()))
+    return re.sub(r"([\\`*_{}\[\]()|~])", r"\\\1", text)
+
+
+def markdown(results):
+    labels = dict(A="Art direction", B="Purposeful details", C="Visual hierarchy",
+                  D="Interaction cues")
+    lines = ["# Game Polish Eval", "", "Screenshot evidence only. Scores describe what "
+             "is visible in these frames. They do not predict sales.", ""]
+    for result in results:
+        total = result["total"]
+        verdict = "No combined score" if total is None else f"{total:g} / 12"
+        lines += [f"## {escaped(result['id'])} · {verdict}", "",
+                  f"**Status** · {result['status']}", ""]
+        if result["review_reasons"]:
+            lines += ["**Check** · " + ", ".join(result["review_reasons"]), ""]
+        if result["scores"] is not None:
+            lines += ["| Axis | Score |", "| --- | ---: |",
+                      *[f"| {k} · {labels[k]} | {s:g} / 3 |"
+                        for k, s in result["scores"].items()], ""]
+        for row in result["records"]:
+            who = escaped(row["rater"])
+            if row["frames"] < 2:
+                lines += [f"### {who} · Insufficient frames", "", escaped(row["reason"]), ""]
+                continue
+            number = result["totals"][row["rater"]]
+            mode = "Blind" if row["blind"] else "Informed"
+            lines += [f"### {who} · {mode} · {number} / 12", "",
+                      "| Axis | Score | Frames | Observation |", "| --- | ---: | --- | --- |"]
+            for k in AXES:
+                val, refs, evidence = row[k]
+                frames = ", ".join(map(str, refs))
+                lines.append(f"| {k} | {val} | {frames} | {escaped(evidence)} |")
+            lines += ["", "**Priority** · " + escaped(row["action"]), "",
+                      "**Retest** · " + escaped(row["check"]), ""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rounds", nargs="+", type=Path, metavar="ROUND.jsonl")
+    parser.add_argument("--packet", type=Path, help="verify against the original packet directory")
+    parser.add_argument("--markdown", action="store_true", help="render an evidence report")
+    parser.add_argument("--out", type=Path, help="write a new UTF-8 file (never overwrite)")
     args = parser.parse_args()
     try:
         output = evaluate(args.rounds)
+        if args.packet:
+            check_packet(args.packet, output)
+        if args.markdown:
+            rendered = markdown(output)
+        else:
+            rendered = "".join(json.dumps(r, ensure_ascii=False, allow_nan=False) + "\n"
+                               for r in output)
+        if args.out:
+            with args.out.open("x", encoding="utf-8", newline="\n") as f:
+                f.write(rendered)
+        else:
+            if hasattr(sys.stdout, "reconfigure"):
+                sys.stdout.reconfigure(encoding="utf-8")
+            sys.stdout.write(rendered)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    for result in output:
-        print(json.dumps(result, ensure_ascii=False, allow_nan=False))
 
 
 if __name__ == "__main__":
