@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.env
+.env.*
+/runs/
+/private/
+/screenshots/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.csv
+*.jsonl
+!examples/*.jsonl
