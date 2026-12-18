@@ -1,4 +1,4 @@
 interface:
   display_name: "GamePolish"
   short_description: "用百分制拆解游戏截图的十项可见证据，找出最值得换的一张图"
-  default_prompt: "使用 $game-polish 评价这组游戏截图。给出百分制总分、十个分项及对应图号，推荐一处改动和复测办法。"
+  default_prompt: "使用 $game-polish 评价这组游戏截图。给出百分制总分、十个分项及对应图号，跨年代比较时另列年代修正分。推荐一处改动和复测办法。"

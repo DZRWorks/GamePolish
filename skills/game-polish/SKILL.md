@@ -1,6 +1,6 @@
 ---
 name: game-polish
-description: Review game screenshots with a vision-language model. Use for Steam store screenshots, screenshot polish, 0–100 visual scoring, first impressions or blind before/after reviews. 盲评游戏实机截图、Steam 商店截图或同一场景的改版前后对照。用户问“看得出用了心吗”“哪张图显得廉价”“画面够不够精致”“给游戏截图打分”时，使用有视觉能力的模型，按十项各 0–10 分进行百分制评分，给出可定位的画面证据、首要改动和复测办法。支持单评与独立双评。
+description: Review game screenshots with a vision-language model. Use for Steam store screenshots, screenshot polish, 0–100 visual scoring, first impressions or blind before/after reviews. 盲评游戏实机截图、Steam 商店截图或同一场景的改版前后对照。用户问“看得出用了心吗”“哪张图显得廉价”“画面够不够精致”“给游戏截图打分”时，使用有视觉能力的模型，按十项各 0–10 分进行百分制评分，给出可定位的画面证据、首要改动和复测办法。支持单评、独立双评和跨年代比较，可同时给出统一标准分和抵消技术落差的年代修正分。
 ---
 
 # GamePolish
@@ -27,6 +27,12 @@ description: Review game screenshots with a vision-language model. Use for Steam
 - 局部文字不可辨时说明限制。看不到因果、手感、动画、台词分支、服务器表现、制作成本或销量，不得当成已经验证的事实。低分可能来自选图。
 - 批量或双评时按锚点文件中的 JSONL 格式保存。运行 `python scripts/score.py round-a.jsonl round-b.jsonl`，路径相对于本技能目录，单评只传第一个文件。它校验并汇总记录。保留原始分和 review_reasons，出现分歧就并列证据并给复核动作，不改掉不合意的评分。无法执行脚本时按相同规则手算并注明。
 - 一次评阅十项相加，满分 100。双评取逐项均值再相加，不四舍五入。相差至少 10 总分或任一单项差至少 3 分时并列分歧。两轮材料不同或缺评，不生成合并分。认出作品时只给知情观测分，blind_total 留空。见过另一份判词的会话不能充当独立评阅者。不能从分数推断销售概率、盈利或上线资格。
+
+## 跨年代比较
+
+用户询问年代、技术差距或比较不同时期的版本时，先锁定十项原分 → 再核对对应版本发售日期 → 按 [年代修正规则](references/rubric.md#era) 核查技术扣分 → 用 `score.py` 加 `--era <年代资料.json>` 复算。不得把日期发给独立评分员。
+
+并列报告统一标准分、年代修正分、调整了哪一项及理由。只衰减有证据的 B、C 技术扣分。默认半衰期 5 年，说明这是试验参数。未核查时标为待核查，已核查且无技术扣分时两分相同。不得因年老直接扣总分，也不得把选图、风格、操控不明当成技术落后。
 
 ## 给制作人的交付
 

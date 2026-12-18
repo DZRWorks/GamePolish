@@ -1,0 +1,22 @@
+{
+  "as_of": "2026-12-18",
+  "half_life_years": 5,
+  "items": {
+    "X1": {
+      "edition": "Fictional detective game · original PC release",
+      "released": "2016-12-18",
+      "source": "Illustrative release log, fictional example",
+      "note": "虚构对照实验。只调整两份记录共同引用的图 3，保留操作线索的分歧。",
+      "gaps": {
+        "B": {
+          "points": 2,
+          "frames": [
+            3
+          ],
+          "evidence": "假设同机位对照中，原版单层阴影使人物脸部与背景粘连，只切换照明后暗部层次恢复。",
+          "source": "Fictional lighting comparison, frame 3, fixed exposure and camera"
+        }
+      }
+    }
+  }
+}

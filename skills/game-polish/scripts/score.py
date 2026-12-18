@@ -1,8 +1,9 @@
-"""Validate GamePolish v0.3 JSONL and summarize one or two rounds offline."""
+"""Validate GamePolish v0.4 JSONL and summarize one or two rounds offline."""
 
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 LABELS = {
@@ -138,6 +139,89 @@ def check_packet(folder, results):
                 "frame count differs from packet: prepare a fresh set")
 
 
+def parse_date(value):
+    require(isinstance(value, str), "expected YYYY-MM-DD")
+    parsed = date.fromisoformat(value)
+    require(parsed.isoformat() == value, "expected YYYY-MM-DD")
+    return parsed
+
+
+def era_view(result, item, as_of, half_life):
+    """Discount only individually documented technical deductions after scoring."""
+    if item is None or result["total"] is None:
+        return None
+    require(isinstance(item, dict)
+            and set(item) == {"edition", "released", "source", "note", "gaps"}
+            and all(has_text(item[k]) for k in ("edition", "source", "note")),
+            "expected edition, released, source, note and gaps")
+    released = parse_date(item["released"])
+    require(released <= as_of, "edition had not shipped on the assessment date")
+    gaps = item["gaps"]
+    require(isinstance(gaps, dict) and gaps.keys() <= {"B", "C"},
+            "only B and C can carry technical deductions")
+    days = (as_of - released).days
+    retention = 2 ** (-(days / 365.2425) / half_life)
+    scores = result["scores"].copy()
+    for axis, claim in gaps.items():
+        require(isinstance(claim, dict) and set(claim) == {"points", "frames", "evidence", "source"}
+                and has_text(claim["evidence"]) and has_text(claim["source"]),
+                f"{axis}: identify points, frames, evidence and technical source")
+        points = claim["points"]
+        require(type(points) in (int, float) and 0 < points <= 10 - scores[axis]
+                and points * 2 == int(points * 2),
+                f"{axis}: use half-point steps within the actual deduction")
+        refs = claim["frames"]
+        cited = {i for row in result["records"] for i in row[axis][1]}
+        require(isinstance(refs, list) and refs
+                and all(type(i) is int and i in cited for i in refs)
+                and len(set(refs)) == len(refs), f"{axis}: cite reviewed frames on this axis")
+        scores[axis] += points * (1 - retention)
+
+    total = sum(scores.values())
+    return {**item, "as_of": as_of.isoformat(), "age_days": days,
+            "half_life_years": half_life, "retention": retention,
+            "scores": scores, "total": total, "credit": total - result["total"]}
+
+
+def with_era(results, path):
+    config = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+    require(isinstance(config, dict) and {"as_of", "items"} <= config.keys()
+            <= {"as_of", "half_life_years", "items"}, "expected as_of, items and optional half_life_years")
+    as_of = parse_date(config["as_of"])
+    half_life = config.get("half_life_years", 5)
+    require(type(half_life) in (int, float) and 0 < half_life <= sys.float_info.max,
+            "half_life_years must be positive and finite")
+    items = config["items"]
+    require(isinstance(items, dict) and items.keys() <= {r["id"] for r in results},
+            "unknown packet id in era metadata")
+    output = []
+    for result in results:
+        try:
+            era = era_view(result, items.get(result["id"]), as_of, half_life)
+        except ValueError as exc:
+            raise ValueError(f"{result['id']}: {exc}") from exc
+        output.append(dict(result, era=era))
+    return output
+
+
+def era_lines(result):
+    era = result["era"]
+    if era is None:
+        return ["**Era-adjusted** · unavailable (missing metadata or incomplete review)", ""]
+    lines = [f"**Common standard** {result['total']:g}/100 · "
+             f"**Era-adjusted estimate** {era['total']:.2f}/100 (+{era['credit']:.2f})", "",
+             f"{escaped(era['edition'])} · {era['released']} → {era['as_of']} · "
+             f"{era['age_days']} days · {era['half_life_years']:g} year half-life · "
+             f"{era['retention']:.2%} of eligible deductions retained", "",
+             f"Release source · {escaped(era['source'])}", "", escaped(era["note"]), ""]
+    for k, claim in era["gaps"].items():
+        refs = ", ".join(map(str, claim["frames"]))
+        lines += [f"- {k} · {result['scores'][k]:g} → {era['scores'][k]:.2f} "
+                  f"({claim['points']:g} eligible) · frames {refs} · "
+                  f"{escaped(claim['evidence'])} · {escaped(claim['source'])}"]
+    return lines + ["", "Original axes and reviewer totals follow. The half-life is a model assumption.", ""]
+
+
 def escaped(value):
     """Prevent model text from creating HTML, links or extra table rows."""
     import html
@@ -154,6 +238,8 @@ def markdown(results):
         verdict = "No combined score" if total is None else f"{total:g} / 100"
         lines += [f"## {escaped(result['id'])} · {verdict}", "",
                   f"**Status** · {result['status']}", ""]
+        if "era" in result:
+            lines += era_lines(result)
         if result["review_reasons"]:
             lines += ["**Check** · " + ", ".join(result["review_reasons"]), ""]
         if result["scores"] is not None:
@@ -185,6 +271,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rounds", nargs="+", type=Path, metavar="ROUND.jsonl")
     parser.add_argument("--packet", type=Path, help="verify against the original packet directory")
+    parser.add_argument("--era", type=Path, help="add an era-adjusted estimate from edition metadata")
     parser.add_argument("--markdown", action="store_true", help="render an evidence report")
     parser.add_argument("--out", type=Path, help="write a new UTF-8 file (never overwrite)")
     args = parser.parse_args()
@@ -192,6 +279,8 @@ def main():
         output = evaluate(args.rounds)
         if args.packet:
             check_packet(args.packet, output)
+        if args.era:
+            output = with_era(output, args.era)
         if args.markdown:
             rendered = markdown(output)
         else:
