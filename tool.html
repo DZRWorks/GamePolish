@@ -4,61 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GamePolish · 游戏截图评审工具 | Steam Screenshot Review</title>
-<meta name="description" content="给能看图的 AI 两三张实机截图。GamePolish 从画面细节到操作反馈逐项举证，给出百分制评分和一个可以复测的改动。复制提示词就能试用。">
+<meta name="description" content="游戏发售前，给能看图的 AI 两三张实机截图。GamePolish 从画面细节到操作反馈逐项举证，给出百分制评分和一个可以复测的改动。复制提示词就能试用。">
 <link rel="canonical" href="https://dzrworks.github.io/GamePolish/tool.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dzrworks.github.io/GamePolish/tool.html">
 <meta property="og:title" content="GamePolish · 三张截图，玩家能看懂怎么玩吗？">
-<meta property="og:description" content="10 项评分，每项都有图号和证据。挑一张最值得换的 Steam 商店图。">
+<meta property="og:description" content="发售前，用 2–3 张游戏截图评估制作细节、玩法和反馈的展示效果。十项评分均附逐图依据。">
 <meta property="og:image" content="https://dzrworks.github.io/GamePolish/GamePolish.png">
 <meta property="og:image:alt" content="GamePolish 虚构双评样例，综合 76 分，细节打磨 9 分，操作可辨性 6 分。">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#101415">
+<meta name="theme-color" content="#f4f7fb">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="mark.svg">
+<link rel="icon" href="mark.svg?v=51">
 <style>
-:root{color-scheme:dark;--bg:#101415;--ink:#f5f8f3;--rule:#394441;--g:#c0fa66;--gray:#b2beb9;--amber:#ffbd79;--dark:#18201f;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.7;color:var(--ink);background:var(--bg)}
-*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:0 clamp(18px,5vw,56px)}b,strong,h1,h2,h3{font-weight:750}
-h1,h2,h3,p{margin:0}a,summary,button{cursor:pointer}a{color:var(--g);text-decoration-thickness:1px;text-underline-offset:.2em}a:hover{color:white}
-nav,footer,.split,.brand,.btns,.scoreline,.features{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,footer,.split{justify-content:space-between}
-nav{border-bottom:1px solid var(--rule);padding:20px 0}.brand{font-size:24px;letter-spacing:-.8px}.brand img{width:27px}.mono,small,.kicker,.split>span,.pill{font-family:Consolas,ui-monospace,monospace}.kicker{font-size:13px;color:var(--g);letter-spacing:1px}
-nav a{font-size:14px;color:var(--gray);text-decoration:none}nav div{display:flex;align-items:center;gap:23px}small,footer,.muted{color:var(--gray);font-size:13px}
-main{display:grid;grid-template-columns:1.14fr 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(32px,6vw,83px) 0}
-h1{font-size:clamp(32px,4.5vw,55px);line-height:1.28;letter-spacing:-.05em;margin:20px 0}h1 span,.green{color:var(--g)}
-.lead{color:#c5d0ca;max-width:28em;font-size:clamp(16px,1.7vw,18px);line-height:1.85}
-.btns{margin:30px 0 13px}button,.btn{font:inherit;font-weight:700;border-radius:8px;padding:12px 20px;color:var(--ink);background:transparent;border:1px solid #607169;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:16px}
-button{background:var(--g);border-color:var(--g);color:#101415}button:hover{background:#d7ff9b}.btn:hover{border-color:var(--g);color:var(--g)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
-.card{background:var(--dark);border-radius:16px;border:1px solid var(--rule);padding:clamp(18px,3vw,32px);box-shadow:0 22px 40px #0509084a} .card p{font-size:15px}
-.pill{color:var(--gray);font-size:13px}.scoreline{margin:19px 0 20px;gap:10px;align-items:baseline}.scoreline b{font:800 72px/.93 Arial,system-ui;letter-spacing:-4px}.scoreline .mono{color:var(--gray);font-size:20px}.scoreline small{margin-left:auto}
-.split{font-size:15px}.track{height:7px;background:#33403c;border-radius:4px;margin:6px 0 14px}.track i{display:block;background:var(--g);height:100%;border-radius:4px}.track.warn i{background:var(--amber)}
-.insight{border-top:1px solid var(--rule);margin-top:23px;padding-top:17px}.insight b{color:var(--amber)}.insight p{margin-top:6px}.card a{display:block;width:fit-content;margin-top:17px;font-size:14px}
-section{border-top:1px solid var(--rule);padding:36px 0;scroll-margin:8px}h2{font-size:clamp(23px,2.8vw,30px);letter-spacing:-.03em;line-height:1.4}h3{font-size:17px;line-height:1.5}section p{color:#c5d0ca}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin:23px 0}
-.steps b{font:600 13px/1.2 Consolas,monospace;color:var(--g)}.steps h3{margin:9px 0}.steps p{font-size:15px}
-details{padding:13px 17px;background:#19201f;border:1px solid var(--rule);border-radius:9px;margin-top:18px}summary{font-weight:650}pre{font:15px/1.9 inherit;font-family:inherit;white-space:pre-wrap;line-height:1.85;color:#e2ece6;font-size:15px}summary::marker{color:var(--g)}
-#demo>p{margin:10px 0}.scroll{overflow-x:auto;margin:23px 0}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}th,td{padding:11px 14px;text-align:left;border-bottom:1px solid #2f3935}th{font-size:13px;color:var(--gray);font-weight:600;white-space:nowrap}td:first-child{white-space:nowrap;min-width:120px}td:nth-child(2){color:var(--g);font-weight:bold}td:nth-child(n+3){width:38%}td small{display:block}tr.flag{background:#29241b}tr.flag td:first-child{color:var(--amber)}
-footer{padding:20px 0 32px;border-top:1px solid var(--rule)}#notice{min-height:22px;display:block;font-size:13px;color:var(--gray)}
-@media(max-width:830px){main{grid-template-columns:1fr}h1{font-size:clamp(33px,7.7vw,50px)}.lead{max-width:35em}.card{max-width:100%}.steps{grid-template-columns:1fr;gap:16px}.steps h3{display:inline-block;margin:0 0 4px 8px}.btns{margin:20px 0 10px}.brand{font-size:20px;gap:7px}.brand img{width:22px}nav div{gap:12px}nav a{font-size:13px}.btn,button{padding:11px 14px;font-size:15px}.scoreline b{font-size:58px}main{padding-top:27px}h1{margin:12px 0}.scroll{margin:16px -6px}td,th{padding:9px 6px;font-size:13px}td:first-child{min-width:71px;white-space:normal}td:nth-child(n+3){width:35%}td small{font-size:11px}.scoreline small{font-size:12px}}
-@media(max-width:390px){nav div a:nth-child(2){display:none}.btns{gap:8px}.btn,button{font-size:14px;padding:10px 12px}}
-@media(max-width:480px){nav div a:nth-child(2){display:none}}@media(max-width:370px){nav div a:nth-child(3){display:none}}
+:root{color-scheme:light;--bg:#f4f7fb;--ink:#18243c;--text:#46556e;--muted:#5a6981;--line:#dce3ef;--primary:#4f46e5;--teal:#087c71;--amber:#9a5609;--num:Inter,Arial,sans-serif;font:16px/1.65 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{max-width:1232px;padding:0 clamp(14px,4vw,48px);margin:auto}h1,h2,h3,p,dl,dd{margin:0}b,strong,h1,h2,h3{font-weight:730}
+a,summary,button{cursor:pointer}a{color:var(--primary);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:#3730a3}button:focus-visible,a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--primary);outline-offset:4px}
+nav,footer,.split,.brand,.btns,.scoreline,.grade,.scoreline>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,footer,.split{justify-content:space-between}
+nav{height:70px;position:relative}nav:before{content:"";position:absolute;inset:0 calc((100% - 100vw) / 2);background:white;border-bottom:1px solid var(--line);z-index:-1}body{overflow-x:clip}nav a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:550;white-space:nowrap}nav div{display:flex;gap:26px}nav a:hover{color:var(--primary)}.brand{font:800 23px/1 var(--num);letter-spacing:-1.1px;color:var(--ink);gap:10px}.brand img{width:28px;height:28px}.kicker{font-size:13px;color:var(--primary);font-weight:700;letter-spacing:1px}.kicker:before{content:"";display:inline-block;width:20px;height:3px;background:var(--primary);vertical-align:middle;margin-right:10px;border-radius:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,.94fr);gap:clamp(26px,4vw,60px);align-items:center;padding:clamp(36px,4vw,58px) 0}main>*{min-width:0}h1{font-size:clamp(32px,4.1vw,53px);line-height:1.27;letter-spacing:-.045em;margin:16px 0}h1 span{color:var(--primary)}.lead,section p,.insight p,pre{color:var(--text)}.lead{max-width:30em;font-size:clamp(16px,1.5vw,18px);line-height:1.85}
+.btns{margin:27px 0 12px}button,.btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);font-size:15px;font-weight:650;text-decoration:none;border-radius:10px;padding:11px 18px;white-space:nowrap;background:white;color:var(--ink)}button{background:var(--primary);border-color:var(--primary);color:white;box-shadow:0 4px 12px #4f46e526}button:hover{background:#4338ca}.btn:hover{border-color:var(--primary);color:var(--primary)}
+small,footer,.muted,#notice{color:var(--muted);font-size:13px}#notice{display:block;min-height:22px}
+.card,.steps>div,details,.scroll{background:white;border-radius:16px;border:1px solid var(--line)}.card{box-shadow:0 10px 34px #2b416912;padding:clamp(18px,2.2vw,28px);border-radius:20px}.card strong{font-size:17px}.split{gap:7px}.split small{font-size:12.5px}.scoreline{margin:16px 0 10px;gap:0}.scoreline>div{width:50%;gap:5px;align-items:baseline;color:var(--primary)}.scoreline>div+div{border-left:1px solid var(--line);padding-left:20px;color:var(--teal)}.scoreline b{font:750 38px/1.1 var(--num);letter-spacing:-1.8px}.scoreline span{color:var(--muted);font:14px var(--num)}.scoreline small{display:block;width:100%;font-weight:600;color:var(--text)}.assumption{font-size:12.5px;color:var(--muted);line-height:1.6}
+.subhead{margin:16px 0 7px;padding-top:13px;border-top:1px solid var(--line);font-size:14px}.grades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(20px,2.1vw,30px)}.grade{position:relative;justify-content:space-between;font-size:13.5px;color:var(--text);flex-wrap:nowrap;gap:2px;padding-bottom:7px;--tone:var(--primary)}.grade dd{color:var(--tone);font:700 16px var(--num)}.grade:before,.grade:after{position:absolute;content:"";bottom:0;left:0;border-radius:5px;height:4px;width:100%;background:#e9edf5}.grade:after{width:var(--score);background:var(--tone)}.grade.top{--tone:var(--teal)}.grade.warn{--tone:var(--amber)}.grade.warn:after{background:#e3a238}
+.insight{margin-top:18px;padding:12px 15px;background:#fff8e9;border-radius:10px;color:var(--amber);font-size:14px}.insight p{margin-top:3px}.card a{display:block;width:fit-content;margin-top:13px;font-size:14px}
+section{border-top:1px solid var(--line);padding:34px 0;scroll-margin:12px}h2{font-size:clamp(22px,2.7vw,29px);letter-spacing:-.03em;line-height:1.4}h3{font-size:17px;line-height:1.5}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:21px 0}.steps>div{padding:19px 21px}.steps b{display:inline-block;padding:4px 8px;font:700 13px/1.25 var(--num);color:var(--primary);background:#eeedff;border-radius:6px}.steps h3{margin:10px 0 6px}.steps p{font-size:15px}details{padding:13px 17px;border-radius:10px;margin-top:12px}summary{font-weight:650}summary::marker{color:var(--primary)}pre{font:inherit;white-space:pre-wrap;font-size:15px;line-height:1.85;margin:14px 0 0}code,pre{overflow-wrap:anywhere}details p{margin-top:9px;font-size:15px}
+#demo>p{margin:10px 0}.scroll{overflow:hidden;margin:22px 0}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65}th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #e5ebf4}th{font-size:13px;color:var(--text);background:#edf1f8;font-weight:650;white-space:nowrap}td:first-child{white-space:nowrap;min-width:114px;font-weight:600}td:nth-child(2){color:var(--primary);font:700 17px var(--num)}td:nth-child(n+3){width:38%;color:var(--text)}td small{display:block;font-size:12.5px}tr.flag{background:#fffaee}tr.flag td:first-child{color:var(--amber)}tbody tr:last-child td{border-bottom:0}footer{padding:20px 0 32px;border-top:1px solid var(--line)}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);padding-top:31px;gap:23px}h1{font-size:clamp(28px,7vw,44px);margin:12px 0}.lead{max-width:38em}.btns{margin:20px 0 9px}.steps{grid-template-columns:1fr;gap:11px}.steps>div{padding:16px 17px}.steps h3{display:inline-block;margin:0 0 6px 8px}.brand{font-size:20px;gap:7px}.brand img{width:23px;height:23px}nav div{gap:15px}nav a{font-size:13px}td,th{padding:9px 10px;font-size:14px}}
+@media(max-width:620px){nav{height:58px}nav div a:nth-child(2){display:none}.btns{gap:8px}.btn,button{padding:10px 13px;font-size:14px;gap:6px}.card{padding:17px;border-radius:15px}.scoreline b{font-size:33px}.scoreline>div+div{padding-left:14px}.grade{font-size:13px}.grade dd{font-size:15px}.grades{column-gap:17px}section{padding:27px 0}#demo>p{font-size:14px}#demo>p.muted{font-size:13px}.scroll{margin:16px 0}
+table,tbody,thead{display:block}thead tr,tbody tr{display:grid;grid-template-columns:1fr 1fr}thead tr{padding:10px 12px;background:#edf1f8}th{border:0;padding:0}th:first-child,th:nth-child(2){position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}tbody tr{border-top:1px solid var(--line);gap:6px 12px;padding:12px}td{padding:0;border:0}td:first-child{min-width:0}td:nth-child(2){text-align:right}td:nth-child(n+3){width:auto;font-size:13px;line-height:1.6}td small{font-size:12px;margin-bottom:2px}footer{font-size:12px}}
+@media(max-width:410px){nav div a:nth-child(3){display:none}.scoreline b{font-size:30px}.scoreline span{font-size:12px}.card{padding:14px}.grade{font-size:12.5px}.grades{column-gap:14px}.btn,button{padding:10px;font-size:13px}}
+@media(max-width:340px){.btns{display:grid;grid-template-columns:1fr}.grade{font-size:12px}.grade dd{font-size:14px}.grade dt{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
-<nav><a class="brand" href="./"><img src="mark.svg" alt="">GamePolish</a><div><a href="./">← 回到评分榜</a><a href="#start">怎么用</a><a href="#demo">看评分示例</a></div></nav>
+<nav><a class="brand" href="./"><img src="mark.svg?v=51" alt="">GamePolish</a><div><a href="./">← 回到评分榜</a><a href="#start">怎么用</a><a href="#demo">看评分示例</a></div></nav>
 <main>
-<div><div class="kicker">STEAM 商店截图评审　/　v0.4</div>
+<div><div class="kicker">发售前评估　/　STEAM 商店截图　/　v0.4</div>
 <h1>只给玩家看三张图，<br><span>能看懂怎么玩吗？</span></h1>
-<p class="lead">把截图交给能看图的 AI。GamePolish 让它逐项指出画面里的证据，给出十项评分和一个改法。比较新老游戏时，还能单独计算年代修正分。</p>
+<p class="lead">在游戏发售前，用 2–3 张商店截图检查玩家能否看出制作细节、玩法和反馈。AI 会给出十项评分、逐图依据和一个可复测的改法。评分只反映画面传达的信息，不预测销量。</p>
 <div class="btns"><button id="copy">复制评审提示词 <span aria-hidden="true">↗</span></button><a class="btn" href="GamePolish-0.4.zip" download>下载 Skill <span aria-hidden="true">↓</span></a></div>
 <span role="status" id="notice">复制后到你常用的 AI 对话里，附上 2–3 张图即可。</span></div>
 <article class="card" aria-label="虚构推理游戏双评示例">
-<div class="split"><strong>评审结果</strong><small>虚构推理游戏 · 示例</small></div>
-<div class="scoreline"><b>76</b><span class="mono">/ 100</span><small>两轮分别 74、78 分</small></div>
-<div class="split">细节打磨<span>9 / 10</span></div><div class="track"><i style="width:90%"></i></div>
-<div class="split">操作可辨性<span>6 / 10</span></div><div class="track warn"><i style="width:60%"></i></div>
-<div class="split">状态与反馈<span>5.5 / 10</span></div><div class="track warn"><i style="width:55%"></i></div>
+<div class="split"><strong>双评结果</strong><small>虚构推理游戏 · 示例</small></div>
+<div class="scoreline"><div><small>统一标准分</small><b>76</b><span>/ 100</span></div><div><small>年代修正分 · 试算</small><b>77.5</b><span>/ 100</span></div></div>
+<p class="assumption">假设已发售 10 年，旧版光照扣 2 分，半衰期为 5 年。待发售游戏只给统一标准分。</p>
+<div class="split subhead"><b>十项均分 · 每项满分 10</b><small>两轮分别 74、78 分</small></div>
+<dl class="grades">
+<div class="grade" style="--score:85%"><dt>美术一致性</dt><dd>8.5</dd></div>
+<div class="grade" style="--score:75%"><dt>光色与层次</dt><dd>7.5</dd></div>
+<div class="grade top" style="--score:90%"><dt>细节打磨</dt><dd>9</dd></div>
+<div class="grade" style="--score:80%"><dt>视觉辨识度</dt><dd>8</dd></div>
+<div class="grade top" style="--score:90%"><dt>构图焦点</dt><dd>9</dd></div>
+<div class="grade" style="--score:70%"><dt>信息可读性</dt><dd>7</dd></div>
+<div class="grade warn" style="--score:60%"><dt>操作可辨性</dt><dd>6</dd></div>
+<div class="grade" style="--score:65%"><dt>目标与风险</dt><dd>6.5</dd></div>
+<div class="grade warn" style="--score:55%"><dt>状态与反馈</dt><dd>5.5</dd></div>
+<div class="grade top" style="--score:90%"><dt>组图互补性</dt><dd>9</dd></div>
+</dl>
 <div class="insight"><b>先换第三张图</b><p>两位评阅者都看出了小票的缺角，只有一位发现能出示证物。把对话特写换成玩家递出小票的瞬间。</p></div>
-<a href="#demo">展开对照，看看哪一项差了 4 分 ↓</a></article>
+<a href="#demo">查看两轮评分和逐图依据 ↓</a></article>
 </main>
 <section id="start"><h2>拿你自己的截图试一次</h2>
 <div class="steps">

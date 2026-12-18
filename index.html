@@ -2,19 +2,19 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GamePolish · 游戏画面评分榜</title>
-<meta name="description" content="查看 160 款热门游戏的统一标准分、年代修正分和细节打磨分。对比两款游戏，查看十项评分和逐图证据。">
-<meta name="theme-color" content="#101113"><meta name="referrer" content="no-referrer">
-<meta property="og:title" content="GamePolish · 游戏画面评分榜">
-<meta property="og:description" content="160 款游戏，两种百分制评分。展开十项细节，看看同分的游戏差在哪里。">
+<title>GamePolish · 游戏发售前表现评分榜</title>
+<meta name="description" content="在游戏发售前，检查商店截图能否传达制作细节、玩法与反馈。以 160 款游戏为参照，直接对比十个小分和两项总分。">
+<meta name="theme-color" content="#f4f7fb"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="GamePolish · 游戏发售前表现评分榜">
+<meta property="og:description" content="用 160 款游戏做参照，在发售前评估商店截图的表现。两项总分与十项小分同屏对比。">
 <meta property="og:url" content="https://dzrworks.github.io/GamePolish/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://dzrworks.github.io/GamePolish/">
-<link rel="icon" href="mark.svg">
+<link rel="icon" href="mark.svg?v=51">
 <link rel="preconnect" href="https://shared.akamai.steamstatic.com">
-<link rel="preload" as="image" href="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/library_hero.jpg?t=1760601605">
-<link rel="stylesheet" href="board.css?v=42">
-<script defer src="ratings.js?v=42"></script><script defer src="board.js?v=42"></script>
+<link rel="preload" as="image" href="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/cf8cec802dc47d0f24b75f9eee135e96812e2652/library_hero.jpg?t=1794474878">
+<link rel="stylesheet" href="board.css?v=51">
+<script defer src="ratings.js?v=51"></script><script defer src="board.js?v=51"></script>
 </head>
 <body>
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,13 +35,16 @@
 <symbol id="s-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10 3 12.5 11 20 13.5 12.5 16 10 24 7.5 16 0 13.5 7.5 11ZM19 0l1.3 4 3.7 1.3-3.7 1.3L19 10.5l-1.3-3.9L14 5.3 17.7 4Z"/></symbol>
 </svg>
 <header><div class="wrap nav">
-<a class="brand" href="./" aria-label="GamePolish 首页"><img src="mark.svg" alt="">GamePolish</a>
+<a class="brand" href="./" aria-label="GamePolish 首页"><img src="mark.svg?v=51" alt="">GamePolish</a>
 <nav><a class="active" href="#rank">游戏评分榜</a><button data-do="method">评分说明</button><a href="tool.html">评审工具<svg class="ico"><use href="#s-open"/></svg></a></nav>
 <div class="nav-right">
 <label class="search"><svg class="ico"><use href="#s-search"/></svg><input type="search" placeholder="搜索游戏名称或别名" autocomplete="off" id="q" aria-label="搜索全部游戏" maxlength="100"><kbd>/</kbd></label>
 <button class="compareBtn" data-do="compare"><svg class="ico"><use href="#s-compare"/></svg><span>对比</span><b id="count" hidden>0</b></button>
 </div></div></header>
 <main class="wrap">
+<section class="intro"><div class="heading"><div class="head-title"><h1 id="ranktitle">游戏发售前表现评分榜</h1><span id="resultcount" aria-live="polite">160 款</span></div>
+<div class="meta"><svg class="ico"><use href="#s-time"/></svg>2026.12.18 更新<span></span><button data-do="method">评分说明 <svg class="ico"><use href="#s-info"/></svg></button></div></div>
+<p>这项指标用于评估游戏发售前的展示效果。只看商店截图，玩家能看出制作细节、看懂玩法和操作反馈吗？已发售作品仅作参照，评分不预测销量。</p></section>
 <section id="hero" aria-label="精选游戏评测" aria-roledescription="轮播">
 <div id="spot" aria-live="polite"></div><div class="herofoot">
 <div class="pager" id="pager"></div>
@@ -49,13 +52,12 @@
 <button data-do="next" aria-label="下一款" class="round"><svg class="ico"><use href="#s-right"/></svg></button>
 </div></section>
 <section id="rank" aria-labelledby="ranktitle">
-<div class="heading"><div class="head-title"><h1 id="ranktitle">游戏评分榜</h1><span id="resultcount" aria-live="polite">160 款</span></div>
-<div class="meta"><svg class="ico"><use href="#s-time"/></svg>2026.12.18 更新<span></span><button data-do="method">评分说明 <svg class="ico"><use href="#s-info"/></svg></button></div></div>
 <div class="controls">
 <div id="filters" aria-label="筛选榜单"><button data-filter="all" aria-pressed="true">全部游戏</button><button data-filter="peak">在线峰值</button><button data-filter="seller">全球畅销</button><button data-filter="pick">热门精选</button><button data-filter="gap">有年代修正</button></div>
-<label class="sortbox"><svg class="ico"><use href="#s-sort"/></svg><span id="orderText">统一标准分</span><svg class="ico"><use href="#s-down"/></svg><select id="order" aria-label="选择排序指标"></select></label>
+<div class="orderGroup"><label class="sortbox"><svg class="ico"><use href="#s-sort"/></svg><span id="orderText">统一标准分</span><svg class="ico"><use href="#s-down"/></svg><select id="order" aria-label="选择排序指标"></select></label><button data-do="reverse" id="reverse" title="切换升降序"><svg class="ico"><use href="#s-arrow"/></svg></button></div>
 </div>
 <div id="context" hidden></div>
+<div class="scale"><span>总分 <b>/ 100</b></span><span>十项小分 <b>/ 10</b></span><em>点击游戏查看截图与评分依据</em></div>
 <div class="board">
 <div id="columns" class="row columns"></div>
 <div id="list"></div>
