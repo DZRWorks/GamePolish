@@ -1,5 +1,9 @@
 # GamePolish
 
+[**Browse 160 game reviews**](https://dzrworks.github.io/GamePolish/) · [Compare two GTA editions](https://dzrworks.github.io/GamePolish/#vs-gta6-3240220) · [Try the review tool](https://dzrworks.github.io/GamePolish/tool.html)
+
+Search by title or alias, sort by either total or any of the ten axes, and inspect each reviewer's observations. The Chinese-language scoreboard is a snapshot dated 18 December 2026. Of 160 games, 159 have a release date and an era score. Two have an estimated technical adjustment. Deadlock has no confirmed release date in this dataset. These scores describe screenshot presentation only.
+
 [简体中文](README.zh-CN.md) · [Skill](skills/game-polish/SKILL.md) · [Sample review](examples/report.md) · [Scoring rubric](skills/game-polish/references/rubric.md)
 
 **What can a player tell about your game from three screenshots?**

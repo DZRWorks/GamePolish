@@ -1,5 +1,9 @@
 # GamePolish · 游戏截图百分制评审
 
+[**打开 160 款游戏评分榜**](https://dzrworks.github.io/GamePolish/) · [对比两代 GTA](https://dzrworks.github.io/GamePolish/#vs-gta6-3240220) · [试用评审工具](https://dzrworks.github.io/GamePolish/tool.html)
+
+按游戏名或别名搜索，按统一标准分、年代修正分或任意一个维度排序。打开游戏可核对三张图、两轮观察和十项分数。2026 年 12 月 18 日版收录 160 款游戏，159 款有年代分，2 款因有技术差距依据而得到修正。发售日期待定的《Deadlock》只列统一标准分。榜单衡量截图展示效果，未评测完整游戏体验或销量。
+
 [English](README.md) · [技能入口](skills/game-polish/SKILL.md) · [样例报告](examples/report.md) · [评分锚点](skills/game-polish/references/rubric.md)
 
 **只给玩家看三张截图，他能发现哪些用心之处？又能说出自己要做什么吗？**
