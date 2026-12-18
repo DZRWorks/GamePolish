@@ -45,10 +45,10 @@ footer{padding:20px 0 32px;border-top:1px solid var(--rule)}#notice{min-height:2
 <body>
 <nav><b class="brand"><img src="mark.svg" alt="">GamePolish</b><div><a href="#start">怎么用</a><a href="#demo">看评分示例</a></div></nav>
 <main>
-<div><div class="kicker">STEAM 商店截图评审　/　v0.3</div>
+<div><div class="kicker">STEAM 商店截图评审　/　v0.4</div>
 <h1>只给玩家看三张图，<br><span>能看懂怎么玩吗？</span></h1>
-<p class="lead">把截图交给能看图的 AI。GamePolish 让它逐项指出画面里的证据，打出百分制评分，再挑一个最值得改的地方。</p>
-<div class="btns"><button id="copy">复制评审提示词 <span aria-hidden="true">↗</span></button><a class="btn" href="GamePolish-0.3.zip" download>下载 Skill <span aria-hidden="true">↓</span></a></div>
+<p class="lead">把截图交给能看图的 AI。GamePolish 让它逐项指出画面里的证据，给出十项评分和一个改法。比较新老游戏时，还能单独计算年代修正分。</p>
+<div class="btns"><button id="copy">复制评审提示词 <span aria-hidden="true">↗</span></button><a class="btn" href="GamePolish-0.4.zip" download>下载 Skill <span aria-hidden="true">↓</span></a></div>
 <span role="status" id="notice">复制后到你常用的 AI 对话里，附上 2–3 张图即可。</span></div>
 <article class="card" aria-label="虚构推理游戏双评示例">
 <div class="split"><strong>评审结果</strong><small>虚构推理游戏 · 示例</small></div>
@@ -75,8 +75,11 @@ F 信息可读性　G 操作可辨性　H 目标与风险　I 状态与反馈　
 
 0 表示完全没有证据，1–2 几乎看不见，3–4 含糊，5–6 基本成立，7–8 清楚，9–10 需要多处突出的可见细节。极简、像素、无界面都可以得高分。十项相加，满分 100。
 
-最后只选一处优先改动，明确要换哪张图或改哪个界面，并写出一个可验证的复测方法。只评价截图呈现，不推断完整游戏质量、手感和销量。</pre></details>
-<details><summary>开发者版 · 安装和双评</summary><p>解压下载包，将 <code>skills/game-polish</code> 目录放进智能体的技能目录，或者让它直接读取其中的 <code>SKILL.md</code>。在支持的工具中使用 <code>$game-polish</code> 并附上截图。双评时把同一组图交给两个隔离的视觉会话。包内附中文说明和 Python 3.10+ 评阅工具，脚本只负责准备材料和汇总评分。</p></details>
+最后只选一处优先改动，明确要换哪张图或改哪个界面，并写出一个可验证的复测方法。只评价截图呈现，不推断完整游戏质量、手感和销量。
+
+跨年代比较时，先锁定原分。等我提供版本日期和技术资料，再列统一标准分和年代修正分。只取 B、C 已扣分中有图号和技术资料共同支持的部分。年代修正分 = 原分 + 可归因技术扣分 × (1 − 2^(-发售年数 / 5))。默认半衰期 5 年是试验假设。没有核实版本或技术资料时，年代分留空。</pre></details>
+<details><summary>开发者版 · 安装和双评</summary><p>解压下载包，将 <code>skills/game-polish</code> 目录放进智能体的技能目录，或者让它直接读取其中的 <code>SKILL.md</code>。在支持的工具中使用 <code>$game-polish</code> 并附上截图。双评时把同一组图交给两个隔离的视觉会话。包内附中文说明和 Python 3.10+ 评阅工具，脚本负责准备材料、汇总评分和计算年代修正。</p></details>
+<details><summary>跨年代比较 · 统一标准分和年代修正分</summary><p>先按今天的标准看图，锁定十项分数。再核对版本发售日，单独标出光色与细节里有技术依据的扣分。只有这部分扣分随时间衰减，构图、风格和玩法信息始终按同一标准看。</p><p>例如虚构样例得 76 分。假设其中 2 分扣在旧版光照，采用 5 年半衰期，10 年后统一标准分仍是 76，年代修正分为 77.5。半衰期是可改的试验参数。开发者可在下载包中查看 <code>examples/era.json</code> 和运行说明。</p></details>
 <p class="muted" style="margin-top:17px">本页不接收图片。提示词和截图会由你选择的 AI 服务处理，发送前请检查图片内容及元数据。</p>
 </section>
 <section id="demo"><h2>同一张图，为什么有人给 4 分，有人给 8 分？</h2>
